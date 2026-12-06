@@ -88,4 +88,4 @@ DC01's original config pointed at gateway 10.0.0.1. The home router actually liv
 
 ## Supporting Images
 
-![[DC01-to-Internet.png]]
+![DC01-to-Internet](../Images/DC01-to-Internet.png)
