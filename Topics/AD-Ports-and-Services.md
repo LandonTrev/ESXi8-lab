@@ -59,5 +59,5 @@ A client needs to find the DC (53), prove who the user is (88), read the directo
 - Which door is the actual login? -> 88 (Kerberos)
 - Which door breaks logins if clocks drift? -> 123 (NTP), because Kerberos depends on synced time.
 
-Learned in: [[Sessions/2026-07-16 Client Join and Inter-VLAN Firewall]]
-See also: [[Topics/Firewall-Rules-Concepts]]
+Learned in: [2026-07-16 Client Join and Inter-VLAN Firewall](../Sessions/2026-07-16%20Client%20Join%20and%20Inter-VLAN%20Firewall.md)
+See also: [Firewall-Rules-Concepts](Firewall-Rules-Concepts.md)

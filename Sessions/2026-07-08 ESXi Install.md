@@ -24,4 +24,4 @@ Result: ESXi 8.0.3 installed to the Fanxiang 256GB; CPU-panic fix made permanent
 - [ ] Copper to router, DHCP, web UI
 - [ ] Free license, datastore on the 990 PRO
 
-Related: [[Topics/ESXi on Hybrid CPUs]] | [[Topics/ESXi Basics]]
+Related: [ESXi on Hybrid CPUs](../Topics/ESXi%20on%20Hybrid%20CPUs.md) | [ESXi Basics](../Topics/ESXi%20Basics.md)

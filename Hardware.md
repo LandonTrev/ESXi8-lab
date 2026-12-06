@@ -9,7 +9,7 @@ Below you will find Model Names and Specs of Hardware used in the current lab:
 Quirks and fixes (important):
 - Hybrid-CPU purple screen: ESXi panics with "Fatal CPU mismatch" on P/E cores. Fixed permanently with:
   esxcli system settings kernel set -s cpuUniformityHardCheckPanic -v FALSE
-  (see [[Topics/ESXi on Hybrid CPUs]])
+  (see [ESXi on Hybrid CPUs](Topics/ESXi%20on%20Hybrid%20CPUs.md))
 - BIOS shows no NVMe drive list: normal for this AMI BIOS. "UEFI NVME" in boot options means detected. Real confirmation is the ESXi installer disk screen.
 - VMD must stay Disabled (Advanced, Onboard Devices, VMD setup menu) or ESXi cannot see the NVMe drives.
 

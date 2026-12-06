@@ -27,7 +27,7 @@
   2. accept AD services TCP (20 -> 10)
   3. accept AD services UDP (20 -> 10)
   4. drop all other (20 -> 10)
-- Full rule detail and reasoning: see [[Topics/Firewall-Rules-Concepts]] and [[Topics/AD-Ports-and-Services]].
+- Full rule detail and reasoning: see [Firewall-Rules-Concepts](../Topics/Firewall-Rules-Concepts.md) and [AD-Ports-and-Services](../Topics/AD-Ports-and-Services.md).
 
 ## Testing
 - From CLIENT01 as ltrevisani:

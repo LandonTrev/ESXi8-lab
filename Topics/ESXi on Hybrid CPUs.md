@@ -36,4 +36,4 @@ esxcli system settings kernel list -o cpuUniformityHardCheckPanic
 - The flag downgrades the hard-check panic so the kernel boots; the scheduler treats cores as capable enough. Fine for a homelab; unsupported config for production.
 - "settings" is plural in the command - "system setting" errors with Unknown command.
 
-Learned in: [[Sessions/2026-07-08 ESXi Install]]
+Learned in: [2026-07-08 ESXi Install](../Sessions/2026-07-08%20ESXi%20Install.md)

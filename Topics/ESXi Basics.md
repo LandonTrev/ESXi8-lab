@@ -25,4 +25,4 @@ esxcli system settings kernel set -s SETTING -v VALUE    # set a kernel boot opt
 esxcli system settings kernel list -o SETTING            # verify: check the Configured column
 ```
 
-Learned in: [[Sessions/2026-07-08 ESXi Install]]
+Learned in: [2026-07-08 ESXi Install](../Sessions/2026-07-08%20ESXi%20Install.md)

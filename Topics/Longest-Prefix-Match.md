@@ -38,4 +38,4 @@ Your laptop has a routing table too. VPN and overlay clients (Tailscale, WireGua
 Windows: `Find-NetRoute -RemoteIPAddress <ip>` shows which route it actually picks. `route print` shows the whole table.
 
 ## Learned in
-- [[2026-12-04 ESXi Unreachable After Hard Shutdown]]
+- [2026-12-04 ESXi Unreachable After Hard Shutdown](../Sessions/2026-12-04%20ESXi%20Unreachable%20After%20Hard%20Shutdown.md)

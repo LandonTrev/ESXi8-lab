@@ -2,7 +2,7 @@
 
 The whole lab went down hard (no clean shutdown). When everything came back up I couldn't get to the ESXi web UI at `https://10.10.99.10` from my laptop. This ended up having nothing to do with ESXi or the switch. It was my laptop sending the traffic somewhere else the entire time.
 
-Quick refresher on the layout from the [[2026-11-12 Management Network Migration]]:
+Quick refresher on the layout from the [2026-11-12 Management Network Migration](2026-11-12%20Management%20Network%20Migration.md):
 
 ```
 ESXi vmk0 (vmnic3)  10.10.99.10  -> CRS310 ether2 (untagged, PVID 99)
@@ -104,5 +104,5 @@ Everything I checked on the switch and the host was healthy, and I spent most of
 - [ ] Set ESXi's DNS to DC01 (10.10.10.10), give it a proper hostname, and get rid of the `.ftr` suffix
 
 ### See also
-- [[2026-11-12 Management Network Migration]]
-- [[Longest-Prefix-Match]]
+- [2026-11-12 Management Network Migration](2026-11-12%20Management%20Network%20Migration.md)
+- [Longest-Prefix-Match](../Topics/Longest-Prefix-Match.md)
