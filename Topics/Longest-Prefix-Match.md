@@ -24,12 +24,12 @@ Prefix length is checked first. A static or VPN /32 will beat a connected /24, e
 
 Destination: 10.10.99.10
 
-| Route           | Matches? | Prefix |
-| --------------- | -------- | ------ |
-| 0.0.0.0/0       | yes      | 0      |
-| 10.10.99.0/24   | yes      | 24     |
-| 10.10.99.10/32  | yes      | 32     | <- wins
-| 10.10.10.0/24   | no       | -      |
+| Route           | Matches? | Prefix |        |
+| --------------- | -------- | ------ | ------ |
+| 0.0.0.0/0       | yes      | 0      |        |
+| 10.10.99.0/24   | yes      | 24     |        |
+| 10.10.99.10/32  | yes      | 32     | wins   |
+| 10.10.10.0/24   | no       | -      |        |
 
 ## Why it matters on a PC
 
