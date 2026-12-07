@@ -16,13 +16,13 @@
 - Basic Group Policy (Welcome Message with a Security Deterrent and Screen Lock/Sleep)
 - TrueNAS joined to the domain, per-department shares
 - Mapped drives through Group Policy and configured permissions via domain local groups
+- Personal home drives (H:) for each user on TrueNAS, mapped by Group Policy. See [Home-Drives](Topics/Home-Drives.md)
 - Pi-hole in Docker Container on docker01, DC forwards DNS to it
 - Tailscale functioning as a subnet router to reach the lab remotely.
 
 **What's next**
 - Move management to its own VLAN 99
 - Full default deny, including the switch itself and internet traffic
-- Personal home drives for each user
 - NFS or iSCSI storage from TrueNAS to ESXi
 - Notes good enough to rebuild the whole lab from scratch
 
