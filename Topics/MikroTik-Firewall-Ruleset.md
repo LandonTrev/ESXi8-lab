@@ -38,6 +38,7 @@ add chain=input action=accept protocol=tcp src-address=10.10.10.20 dst-port=8291
 add chain=input action=accept protocol=udp in-interface=vlan20 dst-port=67 comment="IN: DHCP requests from clients"
 add chain=input action=accept protocol=udp src-address=10.10.10.10 in-interface=vlan10 dst-port=67 comment="IN: DHCP replies from DC01"
 add chain=input action=accept protocol=icmp src-address=10.10.0.0/16 comment="IN: ping gateways (LAN only)"
+add chain=input action=accept protocol=udp src-address=10.10.10.10 dst-port=123 comment="IN: NTP from DC01"
 add chain=input action=drop comment="IN: drop everything else"
 
 # ===== FORWARD: traffic THROUGH the router =====
@@ -87,6 +88,7 @@ Order matters because first match wins. If invalid sat below "mgmt to all" or "L
 | DHCP requests from clients | UDP 67 coming in on vlan20 | Clients broadcast DHCP Discover with no IP yet (source 0.0.0.0), so there's nothing to filter on except the interface. The relay on the switch has to receive these to forward them |
 | DHCP replies from DC01 | UDP 67 from 10.10.10.10, coming in on vlan10 | DC01 answers the relay, not the client directly. The reply is addressed to the switch, so it's input traffic too |
 | ping gateways (LAN only) | ICMP from 10.10.0.0/16 | I can ping 10.10.x.1 from inside the lab for troubleshooting. Nothing on the WAN side can ping the switch |
+| NTP from DC01 | UDP 123 from 10.10.10.10 | DC01 syncs its clock from the switch, and the rest of the domain syncs from DC01. Added 2026-12-07, see [Time-Sync-NTP](Time-Sync-NTP.md). Has to sit above the drop-all |
 | drop everything else | The floor | Anything not listed above can't touch the switch. That includes WinBox or SSH attempts from any VLAN other than 99, and everything from the WAN that wasn't a reply |
 
 ### DHCP relay flow (why there are two rules)
