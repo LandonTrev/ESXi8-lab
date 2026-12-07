@@ -67,7 +67,7 @@ The host talks to the switch over a 10GbE DAC cable carrying tagged VLAN traffic
 
 ESXi 8.0 U3 runs on the MS-01. Lab traffic goes through vSwitch-Lab over the 10GbE uplink, with a tagged port group for each VLAN. Management gets its own vSwitch (vSwitch0) and its own uplink on the 2.5GbE port. Important separation as when things hit the fan on the lab side, I can still get into the host.
 
-The MS-01 has a mix of performance and efficiency cores, which ESXi does not love. Getting it stable took kernel tuning. Details can be found here: [ESXi on Hybrid CPUs](Topics/ESXi%20on%20Hybrid%20CPUs.md)
+The MS-01 has a mix of performance and efficiency cores, which ESXi does not love. Getting it stable took kernel tuning. Details can be found here: [ESXi on Hybrid CPUs](Topics/ESXi-on-Hybrid-CPUs.md)
 ### Identity
 
 On VLAN10 there's docker01, a Debian VM running Docker (Pi-hole and Nginx Proxy Manager) and Tailscale, and DC01 running Windows Server 2025 providing the landon.lab forest, plus DNS and DHCP. VLAN 20 holds clients. An example being CLIENT01 which is a Windows 11 Enterprise machine and is joined to the domain.

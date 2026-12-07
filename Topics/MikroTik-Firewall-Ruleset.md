@@ -239,4 +239,4 @@ See also:
 - [Longest-Prefix-Match](Longest-Prefix-Match.md) (why the Tailscale /32s matter on the laptop side)
 - [2026-11-08 Default-Deny Firewall and Share Flow](../Sessions/2026-11-08%20Default-Deny%20Firewall%20and%20Share%20Flow.md)
 - [2026-11-12 Management Network Migration](../Sessions/2026-11-12%20Management%20Network%20Migration.md)
-- [2026-07-15 Rename, DHCP, VLAN 20 Relay](../Sessions/2026-07-15-rename-dhcp-vlan20-relay.md)
+- [2026-07-15 DC Rename, DHCP and VLAN 20 Relay](../Sessions/2026-07-15%20DC%20Rename,%20DHCP%20and%20VLAN%2020%20Relay.md)

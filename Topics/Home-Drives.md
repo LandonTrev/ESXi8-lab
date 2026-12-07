@@ -1,4 +1,4 @@
-Reference for how personal home drives work in the lab: one H: drive per user on the NAS, mapped by Group Policy. Builds on [File Share Access Concepts](File%20Share%20Access%20Concepts.md), which covers how a client finds and opens a share in the first place.
+Reference for how personal home drives work in the lab: one H: drive per user on the NAS, mapped by Group Policy. Builds on [File Share Access Concepts](File-Share-Access-Concepts.md), which covers how a client finds and opens a share in the first place.
 
 ## The big idea
 
@@ -90,6 +90,6 @@ Learned in:
 - [2026-12-06 Home Drives and Share Troubleshooting](../Sessions/2026-12-06%20Home%20Drives%20and%20Share%20Troubleshooting.md)
 
 See also:
-- [File Share Access Concepts](File%20Share%20Access%20Concepts.md)
+- [File Share Access Concepts](File-Share-Access-Concepts.md)
 - [MikroTik-Firewall-Ruleset](MikroTik-Firewall-Ruleset.md)
 - [AD-Ports-and-Services](AD-Ports-and-Services.md)
