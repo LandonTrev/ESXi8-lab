@@ -116,7 +116,7 @@ accept  10.10.99.0/24        -> anything
 - **Protect mgmt.** Nothing else can start a conversation into VLAN 99. This sits above all the ICMP rules too, so clients and servers can't even ping management.
 - **Mgmt to all.** My laptop and the ESXi host can reach anything. Replies coming back into VLAN 99 get through on established/related, not on any allow, so the drop above doesn't break them.
 
-This lines up with the Tailscale side. docker01 advertises 10.10.99.10/32 and 10.10.30.100/32 instead of the whole subnets, so even over Tailscale I can only reach the two things I need. The /32 routes and these firewall rules are two separate layers saying the same thing.
+This lines up with the Tailscale side. docker01 advertises 10.10.99.10/32 and 10.10.30.100/32 instead of the whole management and NAS subnets (plus 10.10.10.0/24 for the servers), so even over Tailscale I can only reach the ESXi host and the NAS, not everything else on those VLANs. The /32 routes and these firewall rules are two separate layers saying the same thing.
 
 ### Clients to servers (20 -> 10)
 
