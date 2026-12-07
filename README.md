@@ -9,7 +9,8 @@
 - Default deny between VLANs, only allowing what's needed
 - landon.lab domain on DC01 with DNS + DHCP
 - DHCP relay on VLAN's so clients get addresses from the DC across VLANs
-- NAT Masquerade rules configured for egress to the internet on VLAN10, 20, and the management subnet.  
+- NAT Masquerade rules configured for egress to the internet on VLAN10, 20, 30 (NAS), and the management subnet.
+- Firewall input chain locked down and a final logged drop on the forward chain. Full ruleset explained in [MikroTik-Firewall-Ruleset](Topics/MikroTik-Firewall-Ruleset.md)
 - Configured OU hierarchy (admins, computers, security groups, users)
 - CLIENT01 joined to the domain
 - Basic Group Policy (Welcome Message with a Security Deterrent and Screen Lock/Sleep)
