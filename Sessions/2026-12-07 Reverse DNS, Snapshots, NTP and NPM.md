@@ -171,6 +171,7 @@ Made a folder for it and a compose file at `~/npm/compose.yaml`:
 services:
   npm:
     image: jc21/nginx-proxy-manager:latest
+    container_name: npm
     ports:
       - "80:80"
       - "443:443"
