@@ -1,8 +1,8 @@
-## Reverse DNS, snapshots and NTP (2026-12-07)
+## Reverse DNS, snapshots, NTP and NPM (2026-12-07)
 
 ## Goal
 
-Small cleanup items before Nginx Proxy Manager: add reverse DNS zones on DC01, set up a snapshot schedule on TrueNAS, and (turned out) fix time sync.
+Small cleanup items before Nginx Proxy Manager: add reverse DNS zones on DC01, set up a snapshot schedule on TrueNAS, and (turned out) fix time sync. Then in the evening, the last build item: Nginx Proxy Manager on docker01.
 
 ## Reverse DNS
 
@@ -127,6 +127,115 @@ DC01 could point at pool.ntp.org directly. Going through the MikroTik means one 
 internet NTP -> MikroTik -> DC01 -> domain machines
 ```
 
+## Nginx Proxy Manager (evening)
+
+Last thing on the build list. The idea is to type a name like `pihole.landon.lab` instead of remembering IPs and odd port numbers. Full explainers are in [Nginx-Proxy-Manager](../Topics/Nginx-Proxy-Manager.md) and [Docker-Basics](../Topics/Docker-Basics.md), this is just what happened.
+
+### Port 80 was already taken
+
+NPM needs ports 80 and 443 on docker01. First thing I checked was what was already using them:
+
+```
+docker ps
+```
+
+Pi-hole was holding host ports **80** and **443** for its web admin page (plus **53** TCP/UDP for DNS). Only one thing can listen on a host port at a time, so Pi-hole had to give up 80/443.
+
+Lets think... Pi-hole doesn't need 80 and 443. Those are just for its web page. DNS on 53 is the part that actually matters, and that stays the same.
+
+Pi-hole runs from a compose file on docker01. Changed the ports section from 80/443 to:
+
+```yaml
+    ports:
+      - "53:53/tcp"
+      - "53:53/udp"
+      - "8080:80/tcp"
+      - "8443:443/tcp"
+```
+
+`8080:80` means "host port 8080 goes to port 80 inside the container." Inside the container Pi-hole still thinks it's on port 80, it has no idea anything changed. Applied it:
+
+```
+docker compose up -d
+```
+
+Compose saw the file changed and recreated the container. Config survived because it lives in the `./etc-pihole` volume, not in the container. Pi-hole admin came up at `http://10.10.10.20:8080/admin` and DNS kept working.
+
+> **Note to remember:** port mapping is `host:container`. Left side is what the network sees, right side is what the app inside thinks it's using. It works like port forwarding on a router, docker01 is the router and the containers sit on a private network behind it (172.17.x.x).
+
+### Installing NPM
+
+Made a folder for it and a compose file at `~/npm/compose.yaml`:
+
+```yaml
+services:
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - ./data:/data
+      - ./letsencrypt:/etc/letsencrypt
+    restart: unless-stopped
+```
+
+- 80 and 443 = the actual proxy, where browser traffic comes in
+- 81 = NPM's own admin page
+- `./data` keeps the proxy hosts and settings, `./letsencrypt` keeps certificates if I ever add them
+
+```
+cd ~/npm
+docker compose up -d
+```
+
+Docker pulled the image from Docker Hub and started it. Admin page at `http://10.10.10.20:81`, set up my login.
+
+For the pull to work docker01 has to reach the internet on 443 (that's the "LAN to internet" forward rule) and resolve `registry-1.docker.io`, which goes docker01 > DC01 > Pi-hole > internet. Didn't have to touch anything, it just worked, but it's good to know what it depends on.
+
+### First proxy host: Pi-hole
+
+DNS first. On DC01 in DNS Manager, added an A record in landon.lab:
+
+- `pihole` -> `10.10.10.20`, ticked the PTR box
+
+Same IP as docker01, which is the point. Every name that goes through NPM points at docker01.
+
+Then in NPM, **Hosts > Proxy Hosts > Add Proxy Host**:
+
+- Domain Names: `pihole.landon.lab`
+- Scheme: `http`
+- Forward Hostname / IP: `10.10.10.20`
+- Forward Port: `8080`
+- Block Common Exploits: on
+
+`http://pihole.landon.lab/admin` loaded the Pi-hole page. No port typed. The browser used 80 on its own, NPM caught it, saw the name, and passed it to 8080.
+
+### How does NPM know which site I want?
+
+This was the part I had to think about. If ten names all point at 10.10.10.20 port 80, every request looks the same at Layer 3 and 4. Same IP, same port.
+
+The difference is the **Host header**. When the browser asks for `pihole.landon.lab`, it puts that name inside the HTTP request itself. NPM reads it and matches it to a proxy host. So NPM is making its decision at **Layer 7**.
+
+> **Note to remember:** a firewall or a port forward only sees IPs and ports (L3/L4). A reverse proxy reads the HTTP request (L7) and routes on the Host header. That's how one IP and one port can serve a bunch of different sites.
+
+### What I didn't proxy (on purpose)
+
+I started adding proxy hosts for TrueNAS and ESXi too, then took them back out.
+
+- `esxi01.landon.lab` and `truenas.landon.lab` already resolve straight to the real devices. I already get a name, so NPM wouldn't add much.
+- I don't want management access to depend on docker01. If docker01 is down, I still want to get into ESXi and TrueNAS. Same idea as giving ESXi management its own uplink.
+- A DNS name points at one IP. If I repointed `truenas.landon.lab` at docker01 for the web UI, SMB would follow it to docker01 too and the mapped drives would break.
+
+Also didn't add a firewall rule for VLAN 20 clients to reach the Pi-hole page. Clients already use Pi-hole for DNS, but indirectly through DC01. Only I need the admin page, so they don't get it. Least privilege.
+
+### Where NPM is actually useful
+
+- Hiding odd ports (8080, 81, whatever the next container wants)
+- Any new services I add later on docker01
+- One place to handle HTTPS certificates later instead of on every app
+
 ## What I learned
 
 - nslookup "UnKnown" just means no PTR for the DNS server.
@@ -136,13 +245,21 @@ internet NTP -> MikroTik -> DC01 -> domain machines
 - stripchart working doesn't mean the service is syncing.
 - Local CMOS Clock in `/query /status` = not syncing.
 - Traffic to the router itself is input chain. Easy to forget when every other rule I write is forward.
+- Only one thing can own a host port. Docker port mapping is `host:container`, basically port forwarding.
+- Volumes are why I can recreate a container without losing its config.
+- A reverse proxy picks the site from the Host header (L7), not the IP or port.
+- Not everything should go through the proxy. Management stays direct.
 
 ## Follow-ups
 - [ ] Set NTP on the ESXi host (point it at 10.10.10.1 or DC01)
 - [ ] Check what docker01 uses for time
 - [ ] Think about an actual backup target for TrueNAS (3-2-1)
+- [ ] Glance dashboard behind NPM (optional, after the review)
+- [ ] HTTPS on NPM some day (would need a cert the lab machines trust)
 
 ### See also
 - [Time-Sync-NTP](../Topics/Time-Sync-NTP.md)
 - [MikroTik-Firewall-Ruleset](../Topics/MikroTik-Firewall-Ruleset.md)
 - [AD-Ports-and-Services](../Topics/AD-Ports-and-Services.md)
+- [Nginx-Proxy-Manager](../Topics/Nginx-Proxy-Manager.md)
+- [Docker-Basics](../Topics/Docker-Basics.md)

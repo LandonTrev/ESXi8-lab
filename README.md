@@ -23,8 +23,14 @@
 - Reverse DNS zones on DC01 for every subnet, with PTR records for the servers
 - Daily recursive ZFS snapshots on TrueNAS (kept 2 weeks), restorable from Windows Previous Versions
 - Time sync chain: internet NTP -> MikroTik -> DC01 -> domain. See [Time-Sync-NTP](Topics/Time-Sync-NTP.md)
+- Nginx Proxy Manager in Docker on docker01 as a reverse proxy (pihole.landon.lab). See [Nginx-Proxy-Manager](Topics/Nginx-Proxy-Manager.md) and [Docker-Basics](Topics/Docker-Basics.md)
 
 **What's next**
+
+The build list is done. NPM was the last piece. Next up is a ground-up review of everything above so I can explain every part of it.
+
+- Ground-up review: every service and its ports, how traffic moves through the OSI layers, the DNS and NTP chains, share vs NTFS permissions
+- Glance dashboard behind NPM (optional, later)
 - Full default deny, including the switch itself and internet traffic
 - NFS or iSCSI storage from TrueNAS to ESXi
 - Notes good enough to rebuild the whole lab from scratch
@@ -64,7 +70,7 @@ ESXi 8.0 U3 runs on the MS-01. Lab traffic goes through vSwitch-Lab over the 10G
 The MS-01 has a mix of performance and efficiency cores, which ESXi does not love. Getting it stable took kernel tuning. Details can be found here: [ESXi on Hybrid CPUs](Topics/ESXi%20on%20Hybrid%20CPUs.md)
 ### Identity
 
-On VLAN10 DC01 runs a Debian Machine for Docker(pi-hole)/Tailscale and Windows Server 2025 providing the landon.lab forest, plus DNS and DHCP. VLAN 20 holds clients. An example being CLIENT01 which is a Windows 11 Enterprise machine and is joined to the domain.
+On VLAN10 there's docker01, a Debian VM running Docker (Pi-hole and Nginx Proxy Manager) and Tailscale, and DC01 running Windows Server 2025 providing the landon.lab forest, plus DNS and DHCP. VLAN 20 holds clients. An example being CLIENT01 which is a Windows 11 Enterprise machine and is joined to the domain.
 
 Active Directory is organized into a corporate structure with OU's in a hierarchical manner. The main OU Corp contains the Admins, Computers, Groups, Service Accounts, and Users OU's. Groups contains my Domain Local and Global Security groups to manage staff from each department and to assign permissions for policy like mapped department drives on startup.
 
