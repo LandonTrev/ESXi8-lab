@@ -73,4 +73,4 @@ Security payoff: this rule only allows replies to conversations the CLIENT start
 - Test something that should NOT work (a service not on the allow list, e.g. ICMP ping) - it should fail. A failed ping is the good result: it proves the drop rule is doing its job.
 
 Learned in: [2026-07-16 Client Join and Inter-VLAN Firewall](../Sessions/2026-07-16%20Client%20Join%20and%20Inter-VLAN%20Firewall.md)
-See also: [AD-Ports-and-Services](AD-Ports-and-Services.md)
+See also: [AD-Ports-and-Services](AD-Ports-and-Services.md), [MikroTik-Firewall-Ruleset](MikroTik-Firewall-Ruleset.md) (my actual rules)
