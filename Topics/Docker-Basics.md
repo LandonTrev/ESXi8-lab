@@ -84,7 +84,7 @@ My two:
 |---|---|---|---|
 | Pi-hole | Pi-hole's compose.yaml on docker01 | 53:53 tcp/udp, 8080:80, 8443:443 | ./etc-pihole:/etc/pihole |
 | NPM | ~/npm/compose.yaml | 80:80, 443:443, 81:81 | ./data:/data, ./letsencrypt:/etc/letsencrypt |
-| Glance | ~/glance/compose.yaml | 8081:8080 | ./config:/app/config |
+| Glance | ~/glance/compose.yaml | 8081:8080 | ./config:/app/config, docker.sock (read-only) |
 
 Other lines in the Pi-hole one:
 
@@ -101,16 +101,23 @@ The docker command talks to dockerd through `/var/run/docker.sock`, and only roo
 sudo usermod -aG docker $USER
 ```
 
-Then log out and back in so the new group applies. Worth knowing that being in the docker group is basically root on that box, since you can start a container with the whole filesystem mounted.
+Then log out and back in so the new group applies. Worth knowing that being in the docker group is basically root on that box, since you can start a container with the whole filesystem mounted. Same reason mounting `/var/run/docker.sock` into a container (like Glance) is a big deal.
 
 ## Commands I actually use
 
+Changing a compose file doesn't touch the running container. `docker compose up -d` usually notices and recreates it, but if it doesn't, `docker compose up -d --force-recreate` makes it.
+
+Containers with random names like `modest_blackwell` are ones started without a name (usually an old `docker run`). If they're stopped and I don't need them, `docker rm` them.
+
 ```
 docker ps                  # what's running and what ports it has
+docker ps -a               # include stopped containers
 docker compose up -d       # create/update and start, in the background (run in the folder with compose.yaml)
 docker compose down        # stop and remove the container (volumes stay)
 docker compose pull        # grab a newer image, then up -d to use it
 docker logs <name>         # see what a container is complaining about
+docker rm <name>           # delete a stopped container
+docker image prune -a      # delete images nothing is using
 ```
 
 ## How I'd explain it in an interview

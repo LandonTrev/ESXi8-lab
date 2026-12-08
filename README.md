@@ -18,7 +18,7 @@
 - Mapped drives through Group Policy and configured permissions via domain local groups
 - Personal home drives (H:) for each user on TrueNAS, mapped by Group Policy. See [Home-Drives](Topics/Home-Drives.md)
 - Pi-hole in Docker Container on docker01, DC forwards DNS to it
-- Tailscale functioning as a subnet router to reach the lab remotely.
+- Tailscale functioning as a subnet router to reach the lab remotely, with split DNS so landon.lab names resolve through DC01
 - Management on its own VLAN 99 (ESXi host and my laptop)
 - Reverse DNS zones on DC01 for every subnet, with PTR records for the servers
 - Daily recursive ZFS snapshots on TrueNAS (kept 2 weeks), restorable from Windows Previous Versions

@@ -264,20 +264,13 @@ services:
       - "8081:8080"
     volumes:
       - ./config:/app/config
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     restart: unless-stopped
 ```
 
 Glance listens on 8080 inside the container, but Pi-hole already owns host 8080. So host **8081** goes to container 8080. Same lesson as earlier, only one thing per host port, the container side doesn't care.
 
-The dashboard itself is set up in `~/glance/config/glance.yml`. I made one page called **Lab** with a monitor widget called **Lab Services**:
-
-| Site | URL | Notes |
-|---|---|---|
-| Pi-hole | http://pihole.landon.lab/admin | through NPM |
-| TrueNAS | https://truenas.landon.lab | allow-insecure |
-| ESXi | https://esxi01.landon.lab | allow-insecure |
-
-TrueNAS and ESXi use self-signed certificates, so the check fails on the cert unless I set `allow-insecure: true`. That only skips the cert check, the connection is still encrypted.
+The docker.sock line came later (see the containers widget below).
 
 ```
 cd ~/glance
@@ -291,7 +284,78 @@ Same steps as Pi-hole:
 - DNS on DC01: A record `glance` -> `10.10.10.20` (PTR ticked)
 - NPM proxy host: `glance.landon.lab` -> http `10.10.10.20:8081`
 
-`http://glance.landon.lab` loads the dashboard and all three show up.
+At first the name didn't work anywhere. I'd made the proxy host in NPM but forgot the **A record**. NPM never even saw the request because nothing could turn `glance.landon.lab` into an IP. Added the record and it loaded.
+
+> **Note to remember:** DNS maps a name to an IP. The reverse proxy maps a name to a service and port. Both have to be set up. Technically NPM isn't even required here, `http://glance.landon.lab:8081` would work with just the A record. NPM is what lets me drop the port.
+
+### Building the dashboard
+
+The dashboard lives in `~/glance/config/glance.yml`. One page, **Lab**, two columns.
+
+**Small column (left):**
+- **Clock** (12 hour)
+- **Bookmarks "Admin Links"**: ESXi, TrueNAS, Pi-hole, NPM (`http://10.10.10.20:81`), and this repo
+- **Calendar**
+
+**Full column (right):**
+- **Monitor "Lab Services (checked from docker01)"**
+
+| Site | URL | Notes |
+|---|---|---|
+| Pi-hole | http://pihole.landon.lab/admin | through NPM |
+| TrueNAS | https://truenas.landon.lab | allow-insecure |
+| ESXi | https://esxi01.landon.lab | allow-insecure |
+
+- **Docker containers "Containers on docker01"**: shows every container and whether it's running
+
+TrueNAS and ESXi use self-signed certificates, so the monitor fails on the cert unless I set `allow-insecure: true`. That only skips the cert check, the connection is still encrypted.
+
+Theme, because the default looked pretty generic:
+
+```yaml
+theme:
+  background-color: 220 20 12
+  primary-color: 190 80 60
+  contrast-multiplier: 1.2
+```
+
+Glance v0.8 also has a theme picker in the browser, handy for trying colors before putting them in the file.
+
+I also tried RSS widgets for r/networking and r/homelab. The Reddit feeds kept failing, so I took them out.
+
+### The containers widget and docker.sock
+
+For Glance to list containers it has to ask **dockerd**, same as the docker command does. That means giving it the Docker socket:
+
+```yaml
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+```
+
+First try, the widget said:
+
+```
+dial unix /var/run/docker.sock: no such file or directory
+```
+
+Lets think... the line was in the compose file, so why can't it see the socket? Because I only edited the file. The running container was still the old one without that volume. Compose changes don't do anything until the container is recreated:
+
+```
+sudo docker compose up -d --force-recreate
+```
+
+After that the widget filled in.
+
+> **Note to remember:** docker.sock **is** the Docker API. Anything that can talk to it can control Docker, and that's basically root on docker01. `:ro` helps a little, but it's still powerful. Only mount it into containers I trust.
+
+### Cleaning up leftovers
+
+The containers widget showed two stopped containers I didn't recognize, `modest_blackwell` and `youthful_ride`. Random names like that are what Docker gives a container when you don't name it, so these were leftovers from some old `docker run`. Removed them:
+
+```
+sudo docker rm modest_blackwell youthful_ride
+```
+
+`sudo docker image prune -a` also clears out images nothing is using anymore.
 
 ### Where do the checks come from?
 
@@ -301,11 +365,22 @@ Lets think... my browser just shows the page. The actual checks are made by the 
 - TrueNAS: docker01 to 10.10.30.100 on 443. Already allowed by "FWD: Tailscale docker01 to TrueNAS UI".
 - ESXi: docker01 to 10.10.99.10 on 443. Already allowed by "FWD: Tailscale docker01 to ESXi".
 
-So no new rules. The rules I made for Tailscale happen to cover exactly what Glance needs. If I'd put Glance on some other server, ESXi and TrueNAS would show as down even though they're fine, because the firewall would drop the checks.
+So no new rules. The rules I made for Tailscale happen to cover exactly what Glance needs. If I'd put Glance on some other server, ESXi and TrueNAS would show as down even though they're fine, because the firewall would drop the checks. That's why the widget title says "checked from docker01".
 
 > **Note to remember:** a monitor is only as good as where it runs from. "Down" on the dashboard can mean the service is down, or that the monitor can't reach it.
 
-It works, but the default look is pretty generic. Might theme it later, not a priority.
+### Glance from my phone (Tailscale split DNS)
+
+Wanted to pull up the dashboard on my phone away from home. Tailscale already routes 10.10.10.0/24 through docker01, so `http://10.10.10.20:8081` worked right away. The name didn't, because my phone was asking its normal DNS, which has never heard of landon.lab.
+
+Fix was **split DNS** in the Tailscale admin console, **DNS > Add nameserver > Custom**:
+
+- Nameserver: `10.10.10.10` (DC01)
+- Restrict to domain: `landon.lab`
+
+Now when my phone is on Tailscale, only landon.lab lookups go to DC01 (over the subnet route), and everything else uses normal DNS. `http://glance.landon.lab` loads from my phone.
+
+> **Note to remember:** troubleshoot in order. Try the **IP first**. If the IP doesn't work it's routing or firewall. If the IP works but the name doesn't, it's DNS.
 
 ### pihole.landon.lab gave a 502 Bad Gateway
 
@@ -332,13 +407,16 @@ Checked the proxy host. Scheme was set to **https**, but Pi-hole on 8080 only sp
 - Not everything should go through the proxy. Management stays direct.
 - Monitor checks come from the box running the monitor, so they hit the firewall from there.
 - 502 Bad Gateway = proxy is fine, backend address/port/scheme is wrong or the backend is down.
+- Editing compose does nothing until the container is recreated (`up -d --force-recreate`).
+- docker.sock is the Docker API. Only give it to containers I trust.
+- A proxy host without an A record goes nowhere. DNS = name to IP, proxy = name to service.
+- Remote trouble: IP first (routing), then name (DNS). Split DNS sends only landon.lab to DC01.
 
 ## Follow-ups
 - [ ] Set NTP on the ESXi host (point it at 10.10.10.1 or DC01)
 - [ ] Check what docker01 uses for time
 - [ ] Think about an actual backup target for TrueNAS (3-2-1)
 - [ ] Add myself to the docker group on docker01 so I can drop sudo
-- [ ] Make Glance look less generic (optional)
 - [ ] HTTPS on NPM some day (would need a cert the lab machines trust)
 
 ### See also
