@@ -18,13 +18,19 @@
 - Mapped drives through Group Policy and configured permissions via domain local groups
 - Personal home drives (H:) for each user on TrueNAS, mapped by Group Policy. See [Home-Drives](Topics/Home-Drives.md)
 - Pi-hole in Docker Container on docker01, DC forwards DNS to it
-- Tailscale functioning as a subnet router to reach the lab remotely.
+- Tailscale functioning as a subnet router to reach the lab remotely, with split DNS so landon.lab names resolve through DC01
 - Management on its own VLAN 99 (ESXi host and my laptop)
 - Reverse DNS zones on DC01 for every subnet, with PTR records for the servers
 - Daily recursive ZFS snapshots on TrueNAS (kept 2 weeks), restorable from Windows Previous Versions
 - Time sync chain: internet NTP -> MikroTik -> DC01 -> domain. See [Time-Sync-NTP](Topics/Time-Sync-NTP.md)
+- Nginx Proxy Manager in Docker on docker01 as a reverse proxy (pihole.landon.lab). See [Nginx-Proxy-Manager](Topics/Nginx-Proxy-Manager.md) and [Docker-Basics](Topics/Docker-Basics.md)
+- Glance dashboard behind NPM (glance.landon.lab) checking Pi-hole, TrueNAS and ESXi. See [Glance-Dashboard](Topics/Glance-Dashboard.md)
 
 **What's next**
+
+The build list is done. NPM and Glance were the last pieces. Next up is a ground-up review of everything above so I can explain every part of it.
+
+- Ground-up review: every service and its ports, how traffic moves through the OSI layers, the DNS and NTP chains, share vs NTFS permissions
 - Full default deny, including the switch itself and internet traffic
 - NFS or iSCSI storage from TrueNAS to ESXi
 - Notes good enough to rebuild the whole lab from scratch
@@ -61,10 +67,10 @@ The host talks to the switch over a 10GbE DAC cable carrying tagged VLAN traffic
 
 ESXi 8.0 U3 runs on the MS-01. Lab traffic goes through vSwitch-Lab over the 10GbE uplink, with a tagged port group for each VLAN. Management gets its own vSwitch (vSwitch0) and its own uplink on the 2.5GbE port. Important separation as when things hit the fan on the lab side, I can still get into the host.
 
-The MS-01 has a mix of performance and efficiency cores, which ESXi does not love. Getting it stable took kernel tuning. Details can be found here: [ESXi on Hybrid CPUs](Topics/ESXi%20on%20Hybrid%20CPUs.md)
+The MS-01 has a mix of performance and efficiency cores, which ESXi does not love. Getting it stable took kernel tuning. Details can be found here: [ESXi on Hybrid CPUs](Topics/ESXi-on-Hybrid-CPUs.md)
 ### Identity
 
-On VLAN10 DC01 runs a Debian Machine for Docker(pi-hole)/Tailscale and Windows Server 2025 providing the landon.lab forest, plus DNS and DHCP. VLAN 20 holds clients. An example being CLIENT01 which is a Windows 11 Enterprise machine and is joined to the domain.
+On VLAN10 there's docker01, a Debian VM running Docker (Pi-hole, Nginx Proxy Manager and Glance) and Tailscale, and DC01 running Windows Server 2025 providing the landon.lab forest, plus DNS and DHCP. VLAN 20 holds clients. An example being CLIENT01 which is a Windows 11 Enterprise machine and is joined to the domain.
 
 Active Directory is organized into a corporate structure with OU's in a hierarchical manner. The main OU Corp contains the Admins, Computers, Groups, Service Accounts, and Users OU's. Groups contains my Domain Local and Global Security groups to manage staff from each department and to assign permissions for policy like mapped department drives on startup.
 

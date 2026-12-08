@@ -115,7 +115,7 @@ w32tm /resync /rediscover
 "Kerberos needs clocks within 5 minutes or logins fail, so time sync matters in any AD environment. In my lab the MikroTik pulls time from public NTP and serves it to the LAN. DC01 is the PDC emulator, so it's the only machine I point at the router, and every domain member syncs from DC01 automatically. When I set it up I found DC01 on the local CMOS clock with the router showing as Pending. The router's input chain was dropping UDP 123, so I added a rule allowing NTP from DC01 only, above the drop-all, and the peer went Active."
 
 Learned in:
-- [2026-12-07 Reverse DNS, Snapshots and NTP](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots%20and%20NTP.md)
+- [2026-12-07 Reverse DNS, Snapshots, NTP, NPM and Glance](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots,%20NTP,%20NPM%20and%20Glance.md)
 
 See also:
 - [AD-Ports-and-Services](AD-Ports-and-Services.md)
