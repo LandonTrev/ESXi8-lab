@@ -1,8 +1,8 @@
-## Reverse DNS, snapshots, NTP and NPM (2026-12-07)
+## Reverse DNS, snapshots, NTP, NPM and Glance (2026-12-07)
 
 ## Goal
 
-Small cleanup items before Nginx Proxy Manager: add reverse DNS zones on DC01, set up a snapshot schedule on TrueNAS, and (turned out) fix time sync. Then in the evening, the last build item: Nginx Proxy Manager on docker01.
+Small cleanup items before Nginx Proxy Manager: add reverse DNS zones on DC01, set up a snapshot schedule on TrueNAS, and (turned out) fix time sync. Then in the evening, the last build item: Nginx Proxy Manager on docker01, plus a Glance dashboard behind it.
 
 ## Reverse DNS
 
@@ -237,6 +237,86 @@ Also didn't add a firewall rule for VLAN 20 clients to reach the Pi-hole page. C
 - Any new services I add later on docker01
 - One place to handle HTTPS certificates later instead of on every app
 
+## Glance (later that night)
+
+Glance was supposed to be optional, but NPM was up and it's small, so I added it. It's a dashboard page with a status check for each service. Notes on how it works are in [Glance-Dashboard](../Topics/Glance-Dashboard.md).
+
+### Quick thing first: sudo
+
+Every docker command needed `sudo` because my user isn't in the **docker** group. The docker socket only lets root and that group talk to dockerd. To fix it for good:
+
+```
+sudo usermod -aG docker $USER
+```
+
+then log out and back in. Until then, `sudo docker ...` works fine.
+
+### Setting it up
+
+Same pattern as NPM. Folder `~/glance`, compose file `~/glance/compose.yaml`:
+
+```yaml
+services:
+  glance:
+    image: glanceapp/glance
+    container_name: glance
+    ports:
+      - "8081:8080"
+    volumes:
+      - ./config:/app/config
+    restart: unless-stopped
+```
+
+Glance listens on 8080 inside the container, but Pi-hole already owns host 8080. So host **8081** goes to container 8080. Same lesson as earlier, only one thing per host port, the container side doesn't care.
+
+The dashboard itself is set up in `~/glance/config/glance.yml`. I made one page called **Lab** with a monitor widget called **Lab Services**:
+
+| Site | URL | Notes |
+|---|---|---|
+| Pi-hole | http://pihole.landon.lab/admin | through NPM |
+| TrueNAS | https://truenas.landon.lab | allow-insecure |
+| ESXi | https://esxi01.landon.lab | allow-insecure |
+
+TrueNAS and ESXi use self-signed certificates, so the check fails on the cert unless I set `allow-insecure: true`. That only skips the cert check, the connection is still encrypted.
+
+```
+cd ~/glance
+sudo docker compose up -d
+```
+
+### Putting it behind NPM
+
+Same steps as Pi-hole:
+
+- DNS on DC01: A record `glance` -> `10.10.10.20` (PTR ticked)
+- NPM proxy host: `glance.landon.lab` -> http `10.10.10.20:8081`
+
+`http://glance.landon.lab` loads the dashboard and all three show up.
+
+### Where do the checks come from?
+
+Lets think... my browser just shows the page. The actual checks are made by the Glance container, so they come **from docker01 (10.10.10.20)**. That means they go through the MikroTik firewall like any other traffic from docker01.
+
+- Pi-hole: docker01 to itself through NPM, never leaves the VM.
+- TrueNAS: docker01 to 10.10.30.100 on 443. Already allowed by "FWD: Tailscale docker01 to TrueNAS UI".
+- ESXi: docker01 to 10.10.99.10 on 443. Already allowed by "FWD: Tailscale docker01 to ESXi".
+
+So no new rules. The rules I made for Tailscale happen to cover exactly what Glance needs. If I'd put Glance on some other server, ESXi and TrueNAS would show as down even though they're fine, because the firewall would drop the checks.
+
+> **Note to remember:** a monitor is only as good as where it runs from. "Down" on the dashboard can mean the service is down, or that the monitor can't reach it.
+
+It works, but the default look is pretty generic. Might theme it later, not a priority.
+
+### pihole.landon.lab gave a 502 Bad Gateway
+
+At one point `http://pihole.landon.lab/admin` came back **502 Bad Gateway**.
+
+Lets think... the 502 page came from NPM, so DNS worked and NPM was up. A 502 means the proxy got my request fine but couldn't get a good answer from the backend.
+
+Checked the proxy host. Scheme was set to **https**, but Pi-hole on 8080 only speaks plain **http**. NPM was trying to do a TLS handshake with something that doesn't do TLS. Changed scheme back to **http**, saved, and it loaded.
+
+> **Note to remember:** 502 = the proxy is fine, the backend isn't answering right. Check the proxy host's IP, port and scheme. Then try the backend directly (`http://10.10.10.20:8080/admin`). If that works, it's the proxy host settings.
+
 ## What I learned
 
 - nslookup "UnKnown" just means no PTR for the DNS server.
@@ -250,12 +330,15 @@ Also didn't add a firewall rule for VLAN 20 clients to reach the Pi-hole page. C
 - Volumes are why I can recreate a container without losing its config.
 - A reverse proxy picks the site from the Host header (L7), not the IP or port.
 - Not everything should go through the proxy. Management stays direct.
+- Monitor checks come from the box running the monitor, so they hit the firewall from there.
+- 502 Bad Gateway = proxy is fine, backend address/port/scheme is wrong or the backend is down.
 
 ## Follow-ups
 - [ ] Set NTP on the ESXi host (point it at 10.10.10.1 or DC01)
 - [ ] Check what docker01 uses for time
 - [ ] Think about an actual backup target for TrueNAS (3-2-1)
-- [ ] Glance dashboard behind NPM (optional, after the review)
+- [ ] Add myself to the docker group on docker01 so I can drop sudo
+- [ ] Make Glance look less generic (optional)
 - [ ] HTTPS on NPM some day (would need a cert the lab machines trust)
 
 ### See also
@@ -264,3 +347,4 @@ Also didn't add a firewall rule for VLAN 20 clients to reach the Pi-hole page. C
 - [AD-Ports-and-Services](../Topics/AD-Ports-and-Services.md)
 - [Nginx-Proxy-Manager](../Topics/Nginx-Proxy-Manager.md)
 - [Docker-Basics](../Topics/Docker-Basics.md)
+- [Glance-Dashboard](../Topics/Glance-Dashboard.md)

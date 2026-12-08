@@ -26,8 +26,9 @@ Think of it like a front desk. Everyone walks in the same door and the front des
 | Name | Points to | Notes |
 |---|---|---|
 | pihole.landon.lab | http://10.10.10.20:8080 | Block Common Exploits on |
+| glance.landon.lab | http://10.10.10.20:8081 | [Glance-Dashboard](Glance-Dashboard.md) |
 
-That's the only one right now, and that's on purpose (see below).
+That's all of them, and that's on purpose (see below).
 
 ## The path of one request
 
@@ -79,7 +80,7 @@ Only one thing can own a host port. Pi-hole had 80 and 443 for its web page, and
 ## Where NPM is worth it
 
 - Hiding odd ports (8080, 81, whatever the next container uses)
-- Future services on docker01 (like a Glance dashboard)
+- Future services on docker01 (Glance was the first one after Pi-hole)
 - One place to do HTTPS certificates later instead of setting them up in every app
 
 ## Adding a new proxy host (checklist)
@@ -91,14 +92,19 @@ Only one thing can own a host port. Pi-hole had 80 and 443 for its web page, and
 
 If it doesn't load: `nslookup name.landon.lab` first (should be 10.10.10.20), then try the backend directly (`http://IP:port`). If the backend works but the name doesn't, it's the proxy host. If neither works, it's the app.
 
+### 502 Bad Gateway
+
+A 502 page from NPM means DNS worked and NPM is up, but NPM couldn't get a good answer from the backend. Check the proxy host's **IP, port and scheme**. I hit this with Pi-hole: the scheme was set to **https** but Pi-hole on 8080 only speaks **http**, so NPM was trying to start TLS with something that doesn't do TLS. Switched it to http and it worked.
+
 ## How I'd explain it in an interview
 
 "I run Nginx Proxy Manager in Docker as a reverse proxy, so I can reach web apps by name instead of IP and port. The DNS record for each name points at the proxy, and the proxy uses the HTTP Host header to decide which backend to send it to. That's a Layer 7 decision, which is the big difference from a firewall or port forward that only sees Layer 3 and 4. I kept infrastructure management like ESXi and TrueNAS off the proxy on purpose, so I can still reach them if the Docker host goes down, and so SMB doesn't break by repointing a name."
 
 Learned in:
-- [2026-12-07 Reverse DNS, Snapshots, NTP and NPM](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots,%20NTP%20and%20NPM.md)
+- [2026-12-07 Reverse DNS, Snapshots, NTP, NPM and Glance](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots,%20NTP,%20NPM%20and%20Glance.md)
 
 See also:
 - [Docker-Basics](Docker-Basics.md)
+- [Glance-Dashboard](Glance-Dashboard.md)
 - [MikroTik-Firewall-Ruleset](MikroTik-Firewall-Ruleset.md)
 - [AD-Ports-and-Services](AD-Ports-and-Services.md)

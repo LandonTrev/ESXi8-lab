@@ -84,6 +84,7 @@ My two:
 |---|---|---|---|
 | Pi-hole | Pi-hole's compose.yaml on docker01 | 53:53 tcp/udp, 8080:80, 8443:443 | ./etc-pihole:/etc/pihole |
 | NPM | ~/npm/compose.yaml | 80:80, 443:443, 81:81 | ./data:/data, ./letsencrypt:/etc/letsencrypt |
+| Glance | ~/glance/compose.yaml | 8081:8080 | ./config:/app/config |
 
 Other lines in the Pi-hole one:
 
@@ -91,6 +92,16 @@ Other lines in the Pi-hole one:
 - `FTLCONF_dns_listeningMode: ALL` = answer DNS from any network, not just the local one. Needed because DC01 is the one asking.
 - `cap_add: SYS_NICE` = lets Pi-hole bump its own process priority
 - `restart: unless-stopped` = start it again after a reboot or crash, unless I stopped it on purpose
+
+## Why I need sudo
+
+The docker command talks to dockerd through `/var/run/docker.sock`, and only root and the **docker** group can use that socket. My user isn't in the group yet, so every command needs `sudo`. Fix:
+
+```
+sudo usermod -aG docker $USER
+```
+
+Then log out and back in so the new group applies. Worth knowing that being in the docker group is basically root on that box, since you can start a container with the whole filesystem mounted.
 
 ## Commands I actually use
 
@@ -107,8 +118,9 @@ docker logs <name>         # see what a container is complaining about
 "docker01 is a Debian VM that runs my containers. An image is the packaged app, a container is a running copy of it. I define each one in a compose file so the setup is written down. Containers live on a private bridge network inside the host, so I publish ports host:container, which works like port forwarding. Only one container can own a host port, which is why I moved Pi-hole's web page to 8080 when I added Nginx Proxy Manager. Volumes keep the config on the host so I can recreate a container without losing anything."
 
 Learned in:
-- [2026-12-07 Reverse DNS, Snapshots, NTP and NPM](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots,%20NTP%20and%20NPM.md)
+- [2026-12-07 Reverse DNS, Snapshots, NTP, NPM and Glance](../Sessions/2026-12-07%20Reverse%20DNS,%20Snapshots,%20NTP,%20NPM%20and%20Glance.md)
 
 See also:
 - [Nginx-Proxy-Manager](Nginx-Proxy-Manager.md)
+- [Glance-Dashboard](Glance-Dashboard.md)
 - [MikroTik-Firewall-Ruleset](MikroTik-Firewall-Ruleset.md)
