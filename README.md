@@ -62,7 +62,7 @@ The list of hardware is as follows:
 Apartment Router -> switch (w/ L3 capability) -> then server. 
 The switch is the core of the network instead of something traffic just passes through.
 
-The host talks to the switch over a 10GbE DAC cable carrying tagged VLAN traffic. ESXi management gets its own 2.5GbE cord, though its down to 1GbE as the switch's ports top out there.
+The host talks to the switch over a 10GbE DAC cable carrying tagged VLAN traffic. ESXi management gets its own 2.5GbE copper cord to ether2, and it links at the full 2.5GbE (checked in the ESXi Physical NICs page, 2500 Mbps full duplex).
 ### Virtualization
 
 ESXi 8.0 U3 runs on the MS-01. Lab traffic goes through vSwitch-Lab over the 10GbE uplink, with a tagged port group for each VLAN. Management gets its own vSwitch (vSwitch0) and its own uplink on the 2.5GbE port. Important separation as when things hit the fan on the lab side, I can still get into the host.
