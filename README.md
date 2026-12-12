@@ -23,7 +23,7 @@
 - Reverse DNS zones on DC01 for every subnet, with PTR records for the servers
 - Daily recursive ZFS snapshots on TrueNAS (kept 2 weeks), restorable from Windows Previous Versions
 - Time sync chain: internet NTP -> MikroTik -> DC01 -> domain. See [Time-Sync-NTP](Topics/Time-Sync-NTP.md)
-- Nginx Proxy Manager in Docker on docker01 as a reverse proxy (pihole.landon.lab). See [Nginx-Proxy-Manager](Topics/Nginx-Proxy-Manager.md) and [Docker-Basics](Topics/Docker-Basics.md)
+- Nginx Proxy Manager in Docker on docker01 as a reverse proxy (nginx.landon.lab). See [Nginx-Proxy-Manager](Topics/Nginx-Proxy-Manager.md) and [Docker-Basics](Topics/Docker-Basics.md)
 - Glance dashboard behind NPM (glance.landon.lab) checking Pi-hole, TrueNAS and ESXi. See [Glance-Dashboard](Topics/Glance-Dashboard.md)
 
 **What's next**
